@@ -1,817 +1,555 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>BUas Personal Development Canvas</title>
-
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- html2canvas for export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-
+    
     <style>
-
-        body { margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-
-        @media (max-width: 768px) {
-
-            .canvas-grid { font-size: 10px; }
-
-            .canvas-grid .border { border-width: 1px; }
-
-            .mobile-responsive { padding: 2px; }
-
+        :root {
+            --buas-orange: #FF6600;
+            --buas-blue: #1e40af;
+            --buas-light-orange: #ffcc99;
+            --buas-light-blue: #dbeafe;
         }
-
+        
+        .buas-gradient {
+            background: linear-gradient(135deg, var(--buas-orange), var(--buas-blue));
+        }
+        
+        .buas-orange { color: var(--buas-orange); }
+        .bg-buas-orange { background-color: var(--buas-orange); }
+        .buas-blue { color: var(--buas-blue); }
+        .bg-buas-blue { background-color: var(--buas-blue); }
+        
+        .form-control:focus {
+            border-color: var(--buas-orange);
+            box-shadow: 0 0 0 0.2rem rgba(255, 102, 0, 0.25);
+        }
+        
+        .btn-buas {
+            background: linear-gradient(135deg, var(--buas-orange), var(--buas-blue));
+            border: none;
+            color: white;
+        }
+        
+        .btn-buas:hover {
+            background: linear-gradient(135deg, #e55a00, #1e3a8a);
+            color: white;
+        }
+        
+        .progress-bar-buas {
+            background: white;
+        }
+        
+        .canvas-section {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .canvas-header {
+            font-weight: bold;
+            color: var(--buas-light-orange);
+            margin-bottom: 0.5rem;
+        }
+        
+        .canvas-prompt {
+            font-size: 0.8rem;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 0.5rem;
+        }
+        
+        .canvas-content {
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .buas-logo {
+            background: var(--buas-orange);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        @media (max-width: 768px) {
+            .canvas-section {
+                margin-bottom: 1rem;
+            }
+            .canvas-content {
+                font-size: 0.8rem;
+            }
+        }
     </style>
-
 </head>
-
-<body>
-
-    <div id="root"></div>
-
-
-
-    <script type="text/babel">
-
-        const { useState, useRef } = React;
-
-        const { ChevronRight, ChevronLeft, RotateCcw, FileImage, FileText } = lucide;
-
-
-
-        const BUasLogo = () => (
-
-            <svg viewBox="0 0 200 60" className="h-8 w-auto md:h-12">
-
-                <rect x="0" y="0" width="200" height="60" fill="#FF6600" rx="4"/>
-
-                <text x="20" y="25" fill="white" fontSize="16" fontWeight="bold" fontFamily="Arial, sans-serif">
-
-                    BUas
-
-                </text>
-
-                <text x="20" y="40" fill="white" fontSize="8" fontFamily="Arial, sans-serif">
-
-                    Breda University of Applied Sciences
-
-                </text>
-
-            </svg>
-
-        );
-
-
-
-        const PersonalDevelopmentCanvas = () => {
-
-            const [currentStep, setCurrentStep] = useState(0);
-
-            const [canvasData, setCanvasData] = useState({
-
-                dream: '', values: '', skills: '', howTo: '', resources: '',
-
-                sacrifice: '', network: '', channels: '', offer: ''
-
-            });
-
-            const canvasRef = useRef(null);
-
-
-
-            const questions = [
-
-                {
-
-                    id: 'dream', title: 'Your Dream', section: 1,
-
-                    question: 'What is your next big challenge or career aspiration?',
-
-                    placeholder: 'e.g., Launch my own creative agency, become a UX designer at a tech startup, develop expertise in sustainable business...'
-
-                },
-
-                {
-
-                    id: 'values', title: 'Your Values', section: 2,
-
-                    question: 'What values are most important to you in your career?',
-
-                    placeholder: 'e.g., Creativity, innovation, work-life balance, making positive impact, collaboration...'
-
-                },
-
-                {
-
-                    id: 'skills', title: 'Your Skills', section: 3,
-
-                    question: 'What can you do? List your current skills and strengths.',
-
-                    placeholder: 'e.g., Adobe Creative Suite, project management, social media marketing, presentation skills...'
-
-                },
-
-                {
-
-                    id: 'howTo', title: 'How To Develop', section: 4,
-
-                    question: 'How are you going to develop these skills? What\'s your learning strategy?',
-
-                    placeholder: 'e.g., Online courses, internships, workshops, mentorship, practice projects...'
-
-                },
-
-                {
-
-                    id: 'resources', title: 'Resources', section: 5,
-
-                    question: 'Who will assist you? What resources do you have available?',
-
-                    placeholder: 'e.g., Professors, industry mentors, online platforms, university facilities, study groups...'
-
-                },
-
-                {
-
-                    id: 'sacrifice', title: 'Sacrifices', section: 6,
-
-                    question: 'What will your dream cost you? What are you willing to sacrifice?',
-
-                    placeholder: 'e.g., Time with friends, part-time job hours, comfort zone, immediate income...'
-
-                },
-
-                {
-
-                    id: 'network', title: 'Network', section: 7,
-
-                    question: 'Who do you want to work with? What\'s your target network?',
-
-                    placeholder: 'e.g., Creative agencies, tech startups, sustainability consultants, fellow students...'
-
-                },
-
-                {
-
-                    id: 'channels', title: 'Channels', section: 8,
-
-                    question: 'Where can you be found? How will you build your professional presence?',
-
-                    placeholder: 'e.g., LinkedIn, portfolio website, industry events, university career fairs...'
-
-                },
-
-                {
-
-                    id: 'offer', title: 'Your Offer', section: 9,
-
-                    question: 'Who are you now? What unique value do you currently bring?',
-
-                    placeholder: 'e.g., Creative problem solver, multilingual communicator, tech-savvy marketer...'
-
-                }
-
-            ];
-
-
-
-            const handleInputChange = (field, value) => {
-
-                setCanvasData(prev => ({ ...prev, [field]: value }));
-
-            };
-
-
-
-            const nextStep = () => {
-
-                if (currentStep < questions.length - 1) setCurrentStep(currentStep + 1);
-
-            };
-
-
-
-            const prevStep = () => {
-
-                if (currentStep > 0) setCurrentStep(currentStep - 1);
-
-            };
-
-
-
-            const resetCanvas = () => {
-
-                setCanvasData({
-
-                    dream: '', values: '', skills: '', howTo: '', resources: '',
-
-                    sacrifice: '', network: '', channels: '', offer: ''
-
-                });
-
-                setCurrentStep(0);
-
-            };
-
-
-
-            const exportAsPNG = async () => {
-
-                if (!canvasRef.current) return;
-
-                
-
-                try {
-
-                    if (typeof html2canvas !== 'undefined') {
-
-                        const canvas = await html2canvas(canvasRef.current, {
-
-                            backgroundColor: '#ffffff', scale: 2, logging: false, useCORS: true
-
-                        });
-
-                        
-
-                        const link = document.createElement('a');
-
-                        link.download = `buas-development-canvas-${new Date().toISOString().split('T')[0]}.png`;
-
-                        link.href = canvas.toDataURL();
-
-                        link.click();
-
-                    } else {
-
-                        alert('To export as PNG, please right-click on the canvas and select "Save image as..." or take a screenshot.');
-
-                    }
-
-                } catch (error) {
-
-                    alert('Export failed. Please try taking a screenshot of the canvas instead.');
-
-                }
-
-            };
-
-
-
-            const exportAsPDF = () => {
-
-                const canvasText = `PERSONAL DEVELOPMENT CANVAS - ${new Date().toLocaleDateString()}
-
-Breda University of Applied Sciences - Creative Business
-
-
-
-1. DREAM (My next big challenge?)
-
-${canvasData.dream}
-
-
-
-2. VALUES
-
-${canvasData.values}
-
-
-
-3. SKILLS (What can I do?)
-
-${canvasData.skills}
-
-
-
-4. HOW TO (How am I going to?)
-
-${canvasData.howTo}
-
-
-
-5. RESOURCES (Who will assist me?)
-
-${canvasData.resources}
-
-
-
-6. SACRIFICE (What will my dream cost me?)
-
-${canvasData.sacrifice}
-
-
-
-7. NETWORK (Who do I want to work with?)
-
-${canvasData.network}
-
-
-
-8. CHANNELS (Where can I be found?)
-
-${canvasData.channels}
-
-
-
-9. OFFER (Who am I now?)
-
-${canvasData.offer}
-
-
-
----
-
-Generated by BUas Personal Development Canvas Tool`;
-
-
-
-                const blob = new Blob([canvasText], { type: 'text/plain' });
-
-                const link = document.createElement('a');
-
-                link.download = `buas-development-canvas-${new Date().toISOString().split('T')[0]}.txt`;
-
-                link.href = URL.createObjectURL(blob);
-
-                link.click();
-
-                URL.revokeObjectURL(link.href);
-
-            };
-
-
-
-            const isComplete = Object.values(canvasData).every(value => value.trim() !== '');
-
-            const progress = (Object.values(canvasData).filter(value => value.trim() !== '').length / 9) * 100;
-
-            const currentQuestion = questions[currentStep];
-
-
-
-            return (
-
-                <div className="max-w-6xl mx-auto p-2 md:p-6 bg-gray-50 min-h-screen">
-
-                    <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-
-                        {/* Header */}
-
-                        <div className="bg-gradient-to-r from-orange-500 to-blue-700 text-white p-4 md:p-6">
-
-                            <div className="flex items-center justify-between mb-4">
-
-                                <div className="flex items-center gap-2 md:gap-4">
-
-                                    <BUasLogo />
-
-                                    <div>
-
-                                        <h1 className="text-lg md:text-2xl font-bold">Personal Development Canvas</h1>
-
-                                        <p className="text-orange-100 text-sm">For Creative Business Students</p>
-
-                                    </div>
-
+<body class="bg-light">
+    <div class="container-fluid py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card shadow-lg border-0">
+                    <!-- Header -->
+                    <div class="card-header buas-gradient text-white p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="buas-logo me-3">
+                                    <div style="font-size: 1.2rem;">BUas</div>
+                                    <div style="font-size: 0.7rem;">Breda University of Applied Sciences</div>
                                 </div>
-
+                                <div>
+                                    <h1 class="h3 mb-1">Personal Development Canvas</h1>
+                                    <p class="mb-0 opacity-75">For Creative Business Students</p>
+                                </div>
                             </div>
-
-
-
-                            {/* Progress bar */}
-
-                            <div className="mt-4">
-
-                                <div className="flex justify-between text-sm mb-1">
-
-                                    <span>Progress</span>
-
-                                    <span>{Math.round(progress)}% Complete</span>
-
-                                </div>
-
-                                <div className="w-full bg-white bg-opacity-20 rounded-full h-2">
-
-                                    <div 
-
-                                        className="bg-white h-2 rounded-full transition-all duration-300"
-
-                                        style={{ width: `${progress}%` }}
-
-                                    ></div>
-
-                                </div>
-
-                            </div>
-
                         </div>
-
-
-
-                        {!isComplete ? (
-
-                            /* Question Interface */
-
-                            <div className="p-4 md:p-6">
-
-                                <div className="mb-6">
-
-                                    <div className="flex items-center gap-2 mb-4">
-
-                                        <div className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-medium">
-
-                                            Section {currentQuestion.section}
-
-                                        </div>
-
-                                        <span className="text-gray-500 text-sm">
-
-                                            {currentStep + 1} of {questions.length}
-
-                                        </span>
-
-                                    </div>
-
-                                    
-
-                                    <h2 className="text-lg md:text-xl font-semibold mb-2">{currentQuestion.title}</h2>
-
-                                    <p className="text-gray-600 mb-4 text-sm md:text-base">{currentQuestion.question}</p>
-
-                                    
-
-                                    <textarea
-
-                                        value={canvasData[currentQuestion.id]}
-
-                                        onChange={(e) => handleInputChange(currentQuestion.id, e.target.value)}
-
-                                        placeholder={currentQuestion.placeholder}
-
-                                        className="w-full h-32 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none text-sm"
-
-                                    />
-
-                                </div>
-
-
-
-                                {/* Navigation */}
-
-                                <div className="flex justify-between items-center">
-
-                                    <button
-
-                                        onClick={prevStep}
-
-                                        disabled={currentStep === 0}
-
-                                        className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
-
-                                    >
-
-                                        <ChevronLeft size={16} />
-
-                                        <span className="hidden md:inline">Previous</span>
-
-                                    </button>
-
-
-
-                                    <button
-
-                                        onClick={resetCanvas}
-
-                                        className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800"
-
-                                    >
-
-                                        <RotateCcw size={16} />
-
-                                        <span className="hidden md:inline">Reset</span>
-
-                                    </button>
-
-
-
-                                    <button
-
-                                        onClick={nextStep}
-
-                                        disabled={currentStep === questions.length - 1}
-
-                                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500 to-blue-600 text-white rounded-lg hover:from-orange-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-
-                                    >
-
-                                        <span className="hidden md:inline">Next</span>
-
-                                        <ChevronRight size={16} />
-
-                                    </button>
-
-                                </div>
-
+                        
+                        <!-- Progress Bar -->
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Progress</span>
+                                <span id="progress-text">0% Complete</span>
                             </div>
-
-                        ) : (
-
-                            /* Canvas Display */
-
-                            <div className="p-2 md:p-6">
-
-                                <div className="mb-6 text-center">
-
-                                    <h2 className="text-xl md:text-2xl font-bold text-orange-600 mb-2">🎉 Canvas Complete!</h2>
-
-                                    <p className="text-gray-600">Here's your personalized development canvas</p>
-
-                                </div>
-
-
-
-                                {/* Canvas Grid */}
-
-                                <div ref={canvasRef} className="canvas-grid grid grid-cols-12 gap-1 md:gap-2 text-xs bg-gradient-to-r from-orange-500 to-blue-700 text-white p-2 md:p-4 rounded-lg">
-
-                                    {/* Header Row */}
-
-                                    <div className="col-span-12 text-center font-bold text-sm md:text-lg mb-4 border-b border-white border-opacity-30 pb-2 flex items-center justify-center gap-2 md:gap-4">
-
-                                        <BUasLogo />
-
-                                        <span>D3 Personal Development Canvas</span>
-
-                                    </div>
-
-
-
-                                    {/* Top Row */}
-
-                                    <div className="col-span-3 border border-white border-opacity-30 p-1 md:p-3 mobile-responsive">
-
-                                        <div className="font-semibold mb-1 md:mb-2 text-orange-200 text-xs">5. Resources</div>
-
-                                        <div className="text-xs text-orange-100 mb-1 md:mb-2 italic hidden md:block">(Who will assist me?)</div>
-
-                                        <div className="text-white text-xs">{canvasData.resources}</div>
-
-                                    </div>
-
-                                    
-
-                                    <div className="col-span-3 border border-white border-opacity-30 p-1 md:p-3 mobile-responsive">
-
-                                        <div className="font-semibold mb-1 md:mb-2 text-orange-200 text-xs">3. Skills</div>
-
-                                        <div className="text-xs text-orange-100 mb-1 md:mb-2 italic hidden md:block">(What can I do?)</div>
-
-                                        <div className="text-white text-xs">{canvasData.skills}</div>
-
-                                    </div>
-
-                                    
-
-                                    <div className="col-span-3 border border-white border-opacity-30 p-1 md:p-3 mobile-responsive">
-
-                                        <div className="font-semibold mb-1 md:mb-2 text-orange-200 text-xs">2. Values</div>
-
-                                        <div className="text-white text-xs">{canvasData.values}</div>
-
-                                    </div>
-
-                                    
-
-                                    <div className="col-span-3 border border-white border-opacity-30 p-1 md:p-3 mobile-responsive row-span-2">
-
-                                        <div className="font-semibold mb-1 md:mb-2 text-orange-200 text-xs">7. Network</div>
-
-                                        <div className="text-xs text-orange-100 mb-1 md:mb-2 italic hidden md:block">(Who do I want to work with?)</div>
-
-                                        <div className="text-white text-xs">{canvasData.network}</div>
-
-                                    </div>
-
-
-
-                                    {/* Middle Row Left */}
-
-                                    <div className="col-span-3 border border-white border-opacity-30 p-1 md:p-3 mobile-responsive">
-
-                                        <div className="font-semibold mb-1 md:mb-2 text-orange-200 text-xs">4. How to</div>
-
-                                        <div className="text-xs text-orange-100 mb-1 md:mb-2 italic hidden md:block">(How am I going to?)</div>
-
-                                        <div className="text-white text-xs">{canvasData.howTo}</div>
-
-                                    </div>
-
-
-
-                                    {/* Middle Row Center */}
-
-                                    <div className="col-span-6 border border-white border-opacity-30 p-1 md:p-3 mobile-responsive">
-
-                                        <div className="flex flex-col md:flex-row md:justify-between">
-
-                                            <div className="md:w-1/2 md:pr-2 mb-2 md:mb-0">
-
-                                                <div className="font-semibold mb-1 md:mb-2 text-orange-200 text-xs">9. Offer</div>
-
-                                                <div className="text-xs text-orange-100 mb-1 md:mb-2 italic hidden md:block">(Who am I now?)</div>
-
-                                                <div className="text-white text-xs">{canvasData.offer}</div>
-
-                                            </div>
-
-                                            <div className="md:w-1/2 md:pl-2 md:border-l border-white border-opacity-30">
-
-                                                <div className="font-semibold mb-1 md:mb-2 text-orange-200 text-xs">8. Channels</div>
-
-                                                <div className="text-xs text-orange-100 mb-1 md:mb-2 italic hidden md:block">(Where can I be found?)</div>
-
-                                                <div className="text-white text-xs">{canvasData.channels}</div>
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-
-
-                                    {/* Bottom Row */}
-
-                                    <div className="col-span-6 border border-white border-opacity-30 p-1 md:p-3 mobile-responsive">
-
-                                        <div className="font-semibold mb-1 md:mb-2 text-orange-200 text-xs">6. Sacrifice</div>
-
-                                        <div className="text-xs text-orange-100 mb-1 md:mb-2 italic hidden md:block">(What will my dream cost me?)</div>
-
-                                        <div className="text-white text-xs">{canvasData.sacrifice}</div>
-
-                                    </div>
-
-                                    
-
-                                    <div className="col-span-6 border border-white border-opacity-30 p-1 md:p-3 mobile-responsive">
-
-                                        <div className="font-semibold mb-1 md:mb-2 text-orange-200 text-xs">1. Dream</div>
-
-                                        <div className="text-xs text-orange-100 mb-1 md:mb-2 italic hidden md:block">(My next big challenge?)</div>
-
-                                        <div className="text-white text-xs">{canvasData.dream}</div>
-
-                                    </div>
-
-                                </div>
-
-
-
-                                {/* Action Buttons */}
-
-                                <div className="flex flex-wrap justify-center gap-2 md:gap-4 mt-6">
-
-                                    <button
-
-                                        onClick={exportAsPNG}
-
-                                        className="flex items-center gap-2 px-4 md:px-6 py-2 md:py-3 bg-gradient-to-r from-orange-500 to-blue-600 text-white rounded-lg hover:from-orange-600 hover:to-blue-700 transition-all text-sm"
-
-                                    >
-
-                                        <FileImage size={16} />
-
-                                        <span className="hidden md:inline">Export as Image</span>
-
-                                        <span className="md:hidden">Image</span>
-
-                                    </button>
-
-                                    <button
-
-                                        onClick={exportAsPDF}
-
-                                        className="flex items-center gap-2 px-4 md:px-6 py-2 md:py-3 bg-gradient-to-r from-blue-600 to-orange-500 text-white rounded-lg hover:from-blue-700 hover:to-orange-600 transition-all text-sm"
-
-                                    >
-
-                                        <FileText size={16} />
-
-                                        <span className="hidden md:inline">Export as Text</span>
-
-                                        <span className="md:hidden">Text</span>
-
-                                    </button>
-
-                                    <button
-
-                                        onClick={() => setCurrentStep(0)}
-
-                                        className="flex items-center gap-2 px-4 md:px-6 py-2 md:py-3 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
-
-                                    >
-
-                                        Edit
-
-                                    </button>
-
-                                    <button
-
-                                        onClick={resetCanvas}
-
-                                        className="flex items-center gap-2 px-4 md:px-6 py-2 md:py-3 text-gray-600 hover:text-gray-800 text-sm"
-
-                                    >
-
-                                        <RotateCcw size={16} />
-
-                                        Reset
-
-                                    </button>
-
-                                </div>
-
-
-
-                                {/* Usage Instructions */}
-
-                                <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-
-                                    <h4 className="font-semibold text-blue-800 mb-2 text-sm md:text-base">💡 How to use your exported canvas:</h4>
-
-                                    <div className="text-blue-700 text-xs md:text-sm space-y-1">
-
-                                        <p><strong>Image Export:</strong> Save as PNG for presentations, portfolios, or printing</p>
-
-                                        <p><strong>Text Export:</strong> Download formatted text that you can convert to PDF</p>
-
-                                        <p><strong>Sharing:</strong> Use for discussions with advisors, mentors, or in job interviews</p>
-
-                                    </div>
-
-                                </div>
-
-
-
-                                {/* Next Steps */}
-
-                                <div className="mt-6 bg-orange-50 border border-orange-200 rounded-lg p-4">
-
-                                    <h3 className="font-semibold text-orange-800 mb-3 text-sm md:text-base">🎯 Next Steps for Your Development:</h3>
-
-                                    <ul className="text-orange-700 text-xs md:text-sm space-y-1">
-
-                                        <li>• Share this canvas with your academic advisor or career counselor at BUas</li>
-
-                                        <li>• Create specific SMART goals based on your "How To" section</li>
-
-                                        <li>• Schedule regular check-ins to track your progress</li>
-
-                                        <li>• Start connecting with people in your target network</li>
-
-                                        <li>• Update your canvas every semester as you grow</li>
-
-                                        <li>• Utilize BUas career services and industry connections</li>
-
-                                    </ul>
-
-                                </div>
-
+                            <div class="progress" style="height: 8px; background-color: rgba(255,255,255,0.2);">
+                                <div class="progress-bar progress-bar-buas" role="progressbar" style="width: 0%" id="progress-bar"></div>
                             </div>
-
-                        )}
-
+                        </div>
                     </div>
-
+                    
+                    <!-- Question Form -->
+                    <div class="card-body" id="question-form">
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="badge rounded-pill" style="background-color: var(--buas-light-orange); color: var(--buas-orange);" id="section-badge">Section 1</span>
+                                <span class="text-muted ms-2 small" id="step-counter">1 of 9</span>
+                            </div>
+                            
+                            <h2 class="h4 mb-2" id="question-title">Your Dream</h2>
+                            <p class="text-muted mb-3" id="question-text">What is your next big challenge or career aspiration?</p>
+                            
+                            <textarea class="form-control" rows="5" id="question-input" 
+                                placeholder="e.g., Launch my own creative agency, become a UX designer at a tech startup, develop expertise in sustainable business..."></textarea>
+                        </div>
+                        
+                        <!-- Navigation -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <button type="button" class="btn btn-outline-secondary" id="prev-btn" disabled>
+                                <i class="bi bi-chevron-left"></i> Previous
+                            </button>
+                            
+                            <button type="button" class="btn btn-outline-danger" id="reset-btn">
+                                <i class="bi bi-arrow-clockwise"></i> Reset
+                            </button>
+                            
+                            <button type="button" class="btn btn-buas" id="next-btn">
+                                Next <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Completed Canvas -->
+                    <div class="card-body d-none" id="completed-canvas">
+                        <div class="text-center mb-4">
+                            <h2 class="h3 buas-orange">🎉 Canvas Complete!</h2>
+                            <p class="text-muted">Here's your personalized development canvas</p>
+                        </div>
+                        
+                        <!-- Canvas Grid -->
+                        <div class="buas-gradient text-white p-4 rounded" id="canvas-grid">
+                            <!-- Header -->
+                            <div class="text-center mb-4 pb-3" style="border-bottom: 2px solid rgba(255,255,255,0.3);">
+                                <div class="d-flex align-items-center justify-content-center mb-2">
+                                    <div class="buas-logo me-3">
+                                        <div style="font-size: 1rem;">BUas</div>
+                                        <div style="font-size: 0.6rem;">Breda University of Applied Sciences</div>
+                                    </div>
+                                    <h3 class="h4 mb-0">D3 Personal Development Canvas</h3>
+                                </div>
+                            </div>
+                            
+                            <!-- Canvas Sections -->
+                            <div class="row g-2">
+                                <!-- Top Row -->
+                                <div class="col-md-3">
+                                    <div class="canvas-section p-3 rounded h-100">
+                                        <div class="canvas-header">5. Resources</div>
+                                        <div class="canvas-prompt">(Who will assist me?)</div>
+                                        <div class="canvas-content" id="canvas-resources"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="canvas-section p-3 rounded h-100">
+                                        <div class="canvas-header">3. Skills</div>
+                                        <div class="canvas-prompt">(What can I do?)</div>
+                                        <div class="canvas-content" id="canvas-skills"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="canvas-section p-3 rounded h-100">
+                                        <div class="canvas-header">2. Values</div>
+                                        <div class="canvas-content" id="canvas-values"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="canvas-section p-3 rounded h-100">
+                                        <div class="canvas-header">7. Network</div>
+                                        <div class="canvas-prompt">(Who do I want to work with?)</div>
+                                        <div class="canvas-content" id="canvas-network"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Middle Row -->
+                            <div class="row g-2 mt-1">
+                                <div class="col-md-3">
+                                    <div class="canvas-section p-3 rounded h-100">
+                                        <div class="canvas-header">4. How to</div>
+                                        <div class="canvas-prompt">(How am I going to?)</div>
+                                        <div class="canvas-content" id="canvas-howTo"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="canvas-section p-3 rounded h-100">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <div class="canvas-header">9. Offer</div>
+                                                <div class="canvas-prompt">(Who am I now?)</div>
+                                                <div class="canvas-content" id="canvas-offer"></div>
+                                            </div>
+                                            <div class="col-6" style="border-left: 2px solid rgba(255,255,255,0.3); padding-left: 1rem;">
+                                                <div class="canvas-header">8. Channels</div>
+                                                <div class="canvas-prompt">(Where can I be found?)</div>
+                                                <div class="canvas-content" id="canvas-channels"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <!-- This space intentionally left empty to align with network section above -->
+                                </div>
+                            </div>
+                            
+                            <!-- Bottom Row -->
+                            <div class="row g-2 mt-1">
+                                <div class="col-md-6">
+                                    <div class="canvas-section p-3 rounded h-100">
+                                        <div class="canvas-header">6. Sacrifice</div>
+                                        <div class="canvas-prompt">(What will my dream cost me?)</div>
+                                        <div class="canvas-content" id="canvas-sacrifice"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="canvas-section p-3 rounded h-100">
+                                        <div class="canvas-header">1. Dream</div>
+                                        <div class="canvas-prompt">(My next big challenge?)</div>
+                                        <div class="canvas-content" id="canvas-dream"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="text-center mt-4">
+                            <button type="button" class="btn btn-buas me-2" id="export-image-btn">
+                                <i class="bi bi-image"></i> Export as Image
+                            </button>
+                            <button type="button" class="btn btn-outline-primary me-2" id="export-text-btn">
+                                <i class="bi bi-file-text"></i> Export as Text
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary me-2" id="edit-canvas-btn">
+                                Edit Canvas
+                            </button>
+                            <button type="button" class="btn btn-outline-danger" id="restart-btn">
+                                <i class="bi bi-arrow-clockwise"></i> Start Over
+                            </button>
+                        </div>
+                        
+                        <!-- Usage Instructions -->
+                        <div class="alert alert-info mt-4">
+                            <h5 class="alert-heading">💡 How to use your exported canvas:</h5>
+                            <p class="mb-2"><strong>Image Export:</strong> Save as PNG for presentations, portfolios, or printing</p>
+                            <p class="mb-2"><strong>Text Export:</strong> Download formatted text that you can convert to PDF or edit further</p>
+                            <p class="mb-2"><strong>Sharing:</strong> Use for discussions with advisors, mentors, or in job interviews</p>
+                            <p class="mb-0"><strong>Updates:</strong> Return to this tool regularly to update your canvas as you grow</p>
+                        </div>
+                        
+                        <!-- Next Steps -->
+                        <div class="alert alert-warning mt-3">
+                            <h5 class="alert-heading">🎯 Next Steps for Your Development:</h5>
+                            <ul class="mb-0">
+                                <li>Share this canvas with your academic advisor or career counselor at BUas</li>
+                                <li>Create specific SMART goals based on your "How To" section</li>
+                                <li>Schedule regular check-ins to track your progress</li>
+                                <li>Start connecting with people in your target network</li>
+                                <li>Update your canvas every semester as you grow</li>
+                                <li>Utilize BUas career services and industry connections</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
+            </div>
+        </div>
+    </div>
 
-            );
-
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Canvas data and questions
+        let currentStep = 0;
+        let canvasData = {
+            dream: '', values: '', skills: '', howTo: '', resources: '',
+            sacrifice: '', network: '', channels: '', offer: ''
         };
 
+        const questions = [
+            {
+                id: 'dream', title: 'Your Dream', section: 1,
+                question: 'What is your next big challenge or career aspiration?',
+                placeholder: 'e.g., Launch my own creative agency, become a UX designer at a tech startup, develop expertise in sustainable business...'
+            },
+            {
+                id: 'values', title: 'Your Values', section: 2,
+                question: 'What values are most important to you in your career?',
+                placeholder: 'e.g., Creativity, innovation, work-life balance, making positive impact, collaboration...'
+            },
+            {
+                id: 'skills', title: 'Your Skills', section: 3,
+                question: 'What can you do? List your current skills and strengths.',
+                placeholder: 'e.g., Adobe Creative Suite, project management, social media marketing, presentation skills...'
+            },
+            {
+                id: 'howTo', title: 'How To Develop', section: 4,
+                question: 'How are you going to develop these skills? What\'s your learning strategy?',
+                placeholder: 'e.g., Online courses, internships, workshops, mentorship, practice projects...'
+            },
+            {
+                id: 'resources', title: 'Resources', section: 5,
+                question: 'Who will assist you? What resources do you have available?',
+                placeholder: 'e.g., Professors, industry mentors, online platforms, university facilities, study groups...'
+            },
+            {
+                id: 'sacrifice', title: 'Sacrifices', section: 6,
+                question: 'What will your dream cost you? What are you willing to sacrifice?',
+                placeholder: 'e.g., Time with friends, part-time job hours, comfort zone, immediate income...'
+            },
+            {
+                id: 'network', title: 'Network', section: 7,
+                question: 'Who do you want to work with? What\'s your target network?',
+                placeholder: 'e.g., Creative agencies, tech startups, sustainability consultants, fellow students...'
+            },
+            {
+                id: 'channels', title: 'Channels', section: 8,
+                question: 'Where can you be found? How will you build your professional presence?',
+                placeholder: 'e.g., LinkedIn, portfolio website, industry events, university career fairs...'
+            },
+            {
+                id: 'offer', title: 'Your Offer', section: 9,
+                question: 'Who are you now? What unique value do you currently bring?',
+                placeholder: 'e.g., Creative problem solver, multilingual communicator, tech-savvy marketer...'
+            }
+        ];
 
+        // DOM elements
+        const questionForm = document.getElementById('question-form');
+        const completedCanvas = document.getElementById('completed-canvas');
+        const questionTitle = document.getElementById('question-title');
+        const questionText = document.getElementById('question-text');
+        const questionInput = document.getElementById('question-input');
+        const sectionBadge = document.getElementById('section-badge');
+        const stepCounter = document.getElementById('step-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const resetBtn = document.getElementById('reset-btn');
 
-        ReactDOM.render(<PersonalDevelopmentCanvas />, document.getElementById('root'));
+        // Initialize
+        function init() {
+            updateQuestion();
+            updateProgress();
+            setupEventListeners();
+        }
 
+        function setupEventListeners() {
+            prevBtn.addEventListener('click', prevStep);
+            nextBtn.addEventListener('click', nextStep);
+            resetBtn.addEventListener('click', resetCanvas);
+            
+            // Save data on input change
+            questionInput.addEventListener('input', (e) => {
+                const currentQuestion = questions[currentStep];
+                canvasData[currentQuestion.id] = e.target.value;
+                updateProgress();
+            });
+
+            // Completed canvas event listeners
+            document.getElementById('export-image-btn').addEventListener('click', exportAsImage);
+            document.getElementById('export-text-btn').addEventListener('click', exportAsText);
+            document.getElementById('edit-canvas-btn').addEventListener('click', editCanvas);
+            document.getElementById('restart-btn').addEventListener('click', resetCanvas);
+        }
+
+        function updateQuestion() {
+            const question = questions[currentStep];
+            questionTitle.textContent = question.title;
+            questionText.textContent = question.question;
+            questionInput.placeholder = question.placeholder;
+            questionInput.value = canvasData[question.id] || '';
+            sectionBadge.textContent = `Section ${question.section}`;
+            stepCounter.textContent = `${currentStep + 1} of ${questions.length}`;
+            
+            // Update button states
+            prevBtn.disabled = currentStep === 0;
+            nextBtn.disabled = currentStep === questions.length - 1;
+            
+            // Focus on input
+            questionInput.focus();
+        }
+
+        function updateProgress() {
+            const completedCount = Object.values(canvasData).filter(value => value.trim() !== '').length;
+            const progress = (completedCount / 9) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${Math.round(progress)}% Complete`;
+            
+            // Check if canvas is complete
+            if (completedCount === 9) {
+                showCompletedCanvas();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                saveCurrentAnswer();
+                currentStep--;
+                updateQuestion();
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < questions.length - 1) {
+                saveCurrentAnswer();
+                currentStep++;
+                updateQuestion();
+            }
+        }
+
+        function saveCurrentAnswer() {
+            const currentQuestion = questions[currentStep];
+            canvasData[currentQuestion.id] = questionInput.value;
+            updateProgress();
+        }
+
+        function resetCanvas() {
+            if (confirm('Are you sure you want to reset your canvas? All progress will be lost.')) {
+                canvasData = {
+                    dream: '', values: '', skills: '', howTo: '', resources: '',
+                    sacrifice: '', network: '', channels: '', offer: ''
+                };
+                currentStep = 0;
+                questionForm.classList.remove('d-none');
+                completedCanvas.classList.add('d-none');
+                updateQuestion();
+                updateProgress();
+            }
+        }
+
+        function showCompletedCanvas() {
+            // Update canvas content
+            document.getElementById('canvas-dream').textContent = canvasData.dream;
+            document.getElementById('canvas-values').textContent = canvasData.values;
+            document.getElementById('canvas-skills').textContent = canvasData.skills;
+            document.getElementById('canvas-howTo').textContent = canvasData.howTo;
+            document.getElementById('canvas-resources').textContent = canvasData.resources;
+            document.getElementById('canvas-sacrifice').textContent = canvasData.sacrifice;
+            document.getElementById('canvas-network').textContent = canvasData.network;
+            document.getElementById('canvas-channels').textContent = canvasData.channels;
+            document.getElementById('canvas-offer').textContent = canvasData.offer;
+            
+            // Show completed canvas
+            questionForm.classList.add('d-none');
+            completedCanvas.classList.remove('d-none');
+        }
+
+        function editCanvas() {
+            questionForm.classList.remove('d-none');
+            completedCanvas.classList.add('d-none');
+        }
+
+        function exportAsImage() {
+            const canvasElement = document.getElementById('canvas-grid');
+            
+            if (typeof html2canvas !== 'undefined') {
+                html2canvas(canvasElement, {
+                    backgroundColor: '#ffffff',
+                    scale: 2,
+                    logging: false,
+                    useCORS: true
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = `buas-development-canvas-${new Date().toISOString().split('T')[0]}.png`;
+                    link.href = canvas.toDataURL();
+                    link.click();
+                }).catch(error => {
+                    alert('Export failed. Please try taking a screenshot of the canvas instead.');
+                });
+            } else {
+                alert('To export as PNG, please right-click on the canvas and select "Save image as..." or take a screenshot.');
+            }
+        }
+
+        function exportAsText() {
+            const canvasText = `PERSONAL DEVELOPMENT CANVAS - ${new Date().toLocaleDateString()}
+Breda University of Applied Sciences - Creative Business
+
+1. DREAM (My next big challenge?)
+${canvasData.dream}
+
+2. VALUES
+${canvasData.values}
+
+3. SKILLS (What can I do?)
+${canvasData.skills}
+
+4. HOW TO (How am I going to?)
+${canvasData.howTo}
+
+5. RESOURCES (Who will assist me?)
+${canvasData.resources}
+
+6. SACRIFICE (What will my dream cost me?)
+${canvasData.sacrifice}
+
+7. NETWORK (Who do I want to work with?)
+${canvasData.network}
+
+8. CHANNELS (Where can I be found?)
+${canvasData.channels}
+
+9. OFFER (Who am I now?)
+${canvasData.offer}
+
+---
+Generated by BUas Personal Development Canvas Tool`;
+
+            const blob = new Blob([canvasText], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.download = `buas-development-canvas-${new Date().toISOString().split('T')[0]}.txt`;
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // Start the application
+        init();
     </script>
-
 </body>
-
 </html>
